@@ -303,8 +303,16 @@ const Party: React.FC<PartyProps> = ({ kids, profiles, saveProfiles, tv }) => {
           />
         </div>
 
-        <MysteryGift key={`gift-${kid.id}`} theme={theme} />
-        <BirthdayWizard key={`story-${kid.id}`} kid={kid} age={turningAge} theme={theme} themeName={kid.theme} />
+        <MysteryGift key={`gift-${kid.id}-${isBirthday}`} theme={theme} kidName={kid.name} isBirthday={isBirthday} sleeps={status.sleeps} />
+        <BirthdayWizard
+          key={`story-${kid.id}-${isBirthday}`}
+          kid={kid}
+          age={turningAge}
+          theme={theme}
+          themeName={kid.theme}
+          isBirthday={isBirthday}
+          sleeps={status.sleeps}
+        />
 
         {!tv && (
           <p className={`text-center text-sm font-semibold ${theme.mutedText}`}>

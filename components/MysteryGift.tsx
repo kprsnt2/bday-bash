@@ -4,12 +4,17 @@ import { mysteryGift } from '../services/stories';
 import { fireConfetti } from '../utils/confetti';
 import { sfx } from '../utils/sound';
 import Card from './Card';
+import NotYet from './NotYet';
 
 interface Props {
   theme: Theme;
+  kidName: string;
+  /** The present stays wrapped (and locked) until the birthday. */
+  isBirthday: boolean;
+  sleeps: number;
 }
 
-const MysteryGift: React.FC<Props> = ({ theme }) => {
+const MysteryGift: React.FC<Props> = ({ theme, kidName, isBirthday, sleeps }) => {
   const [giftText, setGiftText] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -29,7 +34,9 @@ const MysteryGift: React.FC<Props> = ({ theme }) => {
     <Card theme={theme} className="text-center max-w-md">
       <h2 className={`text-2xl font-bold mb-4 ${theme.heading}`}>{theme.giftTitle}</h2>
 
-      {!giftText ? (
+      {!isBirthday ? (
+        <NotYet theme={theme} emoji="🎁" text={`Wrapped up for ${kidName}'s birthday!`} sleeps={sleeps} label="Birthday present" />
+      ) : !giftText ? (
         <button type="button" className="group" onClick={handleOpenGift} disabled={loading}>
           <span className={`block text-9xl mb-4 select-none ${loading ? 'shake-anim' : ''}`}>
             <span className="inline-block transition-transform duration-300 group-hover:scale-110">🎁</span>

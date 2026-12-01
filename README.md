@@ -19,11 +19,12 @@ On first launch a short setup asks a grown-up for each birthday star's name, bir
   - Colouring book
   - Balloon popping (touch screens)
 - **Two age modes:** "Little one" games are slow, gentle and read aloud; "Big kid" games have levels and high scores. By default the app picks one from the age.
-- **Birthday mode:**
+- **Birthday mode** (locked until the day; before it, a tap just says "not yet!" and how many sleeps are left):
   - A 🗝️ treasure chest that opens with fireworks and reveals the family's letter
+  - The 🎁 mystery present and the birthday stories
   - A cake whose candles you tap out, or blow out with the optional microphone
   - The Happy Birthday tune
-- **Built-in stories and mystery gifts**, all offline.
+- **Built-in stories and mystery gifts**, all offline (opened on the birthday).
 - **⚙️ Settings for grown-ups** (press and hold to open): edit, add or remove birthday stars, preview the big day without spoiling it, switch TV mode, or delete everything.
 - **TV remote support:** a big highlight that moves with the arrow keys, with OK to press. Every game works with a remote.
 
