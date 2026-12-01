@@ -1,6 +1,7 @@
 # Builds every platform. Pull requests: check they all build. Pushes to main: also publish
 #   - the web app to GitHub Pages (works offline; installable on iPhone/Android from the browser)
-#   - the "latest" release: Android/Android TV APK, LG webOS .ipk, Samsung Tizen .wgt (unsigned)
+#   - the "latest" release: Android/Android TV APK, LG webOS .ipk, Samsung Tizen .wgt (unsigned),
+#     iPhone/iPad .ipa (unsigned, for sideloading)
 name: Build
 
 on:
@@ -71,8 +72,9 @@ jobs:
           path: release/
 
   ios:
-    # Checks the iOS app compiles (for the Simulator, unsigned). Installing on iPhones needs an
-    # Apple Developer account to sign it — see the README.
+    # Builds the iPhone/iPad app, unsigned. Apple only lets signed apps run: sideloading tools
+    # (AltStore, Sideloadly) sign it with your Apple ID, and the App Store or TestFlight need an
+    # Apple Developer account. See the README.
     runs-on: macos-latest
     timeout-minutes: 30
     steps:
@@ -84,12 +86,29 @@ jobs:
       - run: npm ci
       - name: Build the web app and copy it into the iOS project
         run: npm run ios
-      - name: Compile the iOS app (Simulator, unsigned)
-        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -n 25
+      - name: Build the iOS app (iPhone/iPad, unsigned)
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build/ios \
+            CODE_SIGNING_ALLOWED=NO MARKETING_VERSION=${{ env.APP_VERSION }} CURRENT_PROJECT_VERSION=${{ github.run_number }} \
+            build | tail -n 25
+      - name: Package it as an .ipa
+        run: |
+          APP=build/ios/Build/Products/Release-iphoneos/App.app
+          test -d "$APP"
+          mkdir -p release/Payload
+          cp -R "$APP" release/Payload/
+          (cd release && zip -qry BdayBash-iOS-unsigned.ipa Payload && rm -rf Payload)
+          ls -la release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ios-app
+          path: release/
 
   release:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: [web-and-tv, android]
+    needs: [web-and-tv, android, ios]
     runs-on: ubuntu-latest
     steps:
       # Only the app packages (not the website bundle that GitHub Pages uses).
@@ -100,6 +119,10 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: android-apk
+          path: release
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios-app
           path: release
       - name: Publish the "latest" release
         env:
@@ -117,7 +140,8 @@ jobs:
           - **Android & Android TV:** [BdayBash-Android.apk]($DOWNLOAD/BdayBash-Android.apk)
           - **LG TVs:** [BdayBash-LG-webOS.ipk]($DOWNLOAD/BdayBash-LG-webOS.ipk)
           - **Samsung TVs:** [BdayBash-Samsung-Tizen-unsigned.wgt]($DOWNLOAD/BdayBash-Samsung-Tizen-unsigned.wgt) (sign it in Tizen Studio)
-          - **iPhone, iPad & any browser:** https://bday-bash.kprsnt.in → Add to Home Screen
+          - **iPhone, iPad & any browser:** https://bday-bash.kprsnt.in → Add to Home Screen (easiest)
+          - **iPhone & iPad app (sideload):** [BdayBash-iOS-unsigned.ipa]($DOWNLOAD/BdayBash-iOS-unsigned.ipa), install it with AltStore or Sideloadly and your Apple ID
 
           Install steps: https://github.com/$GH_REPO#platforms-and-installing"
 
