@@ -107,11 +107,19 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           ls -la release
+          DOWNLOAD="https://github.com/$GH_REPO/releases/download/latest"
           gh release delete latest --yes --cleanup-tag || true
           gh release create latest release/* \
             --target "${{ github.sha }}" \
             --title "Bday Bash ${{ env.APP_VERSION }}" \
-            --notes "Works offline, no accounts. **Android & Android TV:** BdayBash-Android.apk. **LG TVs:** BdayBash-LG-webOS.ipk. **Samsung TVs:** BdayBash-Samsung-Tizen-unsigned.wgt (sign in Tizen Studio). **iPhone & everything else:** https://bday-bash.kprsnt.in → Add to Home Screen. See the README for install steps."
+            --notes "Works offline, no accounts.
+
+          - **Android & Android TV:** [BdayBash-Android.apk]($DOWNLOAD/BdayBash-Android.apk)
+          - **LG TVs:** [BdayBash-LG-webOS.ipk]($DOWNLOAD/BdayBash-LG-webOS.ipk)
+          - **Samsung TVs:** [BdayBash-Samsung-Tizen-unsigned.wgt]($DOWNLOAD/BdayBash-Samsung-Tizen-unsigned.wgt) (sign it in Tizen Studio)
+          - **iPhone, iPad & any browser:** https://bday-bash.kprsnt.in → Add to Home Screen
+
+          Install steps: https://github.com/$GH_REPO#platforms-and-installing"
 
   pages:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

@@ -3,6 +3,7 @@ import type { Kid } from '../config/kids';
 import { THEMES } from '../config/themes';
 import { forgetEverything, Profiles } from '../hooks/useProfiles';
 import { dateKey, formatBirthday, getKidStatus } from '../utils/dates';
+import GetTheApp from './GetTheApp';
 import KidForm from './KidForm';
 
 interface Props {
@@ -166,6 +167,8 @@ const Settings: React.FC<Props> = ({ profiles, onChange, onClose }) => {
             <p className="text-sm text-gray-600">
               Bday Bash works completely offline. Names, birthdays, letters and progress stay on this device and are never sent anywhere.
             </p>
+
+            <GetTheApp className="mt-6" />
 
             <h3 className="mt-6 text-lg font-bold text-gray-700">Start over</h3>
             {confirmReset ? (

@@ -29,15 +29,15 @@ On first launch a short setup asks a grown-up for each birthday star's name, bir
 
 ## Platforms and installing
 
-Every push to `main` builds everything and publishes the [latest release](https://github.com/kprsnt2/bday-bash/releases/tag/latest).
+Every push to `main` builds everything and publishes the [latest release](https://github.com/kprsnt2/bday-bash/releases/tag/latest). The links below always download the newest build, and the website shows them too (in a browser only, not inside the apps).
 
 | Platform | How to get it |
 | --- | --- |
 | **iPhone / iPad** | Open **https://bday-bash.kprsnt.in** in Safari → Share → **Add to Home Screen**. It then opens like an app and works offline. |
-| **Android phones & tablets** | Download `BdayBash-Android.apk` from the latest release and open it (allow "install unknown apps" once). |
-| **Android TV / Google TV** | Install the same APK, e.g. with the *Downloader* app or *Send Files to TV*. It appears on the TV home screen and works with the remote. |
-| **LG smart TVs (webOS)** | `BdayBash-LG-webOS.ipk`: install with LG's *Developer Mode* app and `ares-install`, or publish it on the LG Content Store. |
-| **Samsung smart TVs (Tizen)** | `BdayBash-Samsung-Tizen-unsigned.wgt`: sign it with your Samsung certificate in Tizen Studio, then install it in developer mode, or publish it via Samsung Seller Office. |
+| **Android phones & tablets** | Download **[BdayBash-Android.apk](https://github.com/kprsnt2/bday-bash/releases/download/latest/BdayBash-Android.apk)** and open it (allow "install unknown apps" once). |
+| **Android TV / Google TV** | Install the [same APK](https://github.com/kprsnt2/bday-bash/releases/download/latest/BdayBash-Android.apk), e.g. with the *Downloader* app or *Send Files to TV*. It appears on the TV home screen and works with the remote. |
+| **LG smart TVs (webOS)** | **[BdayBash-LG-webOS.ipk](https://github.com/kprsnt2/bday-bash/releases/download/latest/BdayBash-LG-webOS.ipk)**: install with LG's *Developer Mode* app and `ares-install`, or publish it on the LG Content Store. |
+| **Samsung smart TVs (Tizen)** | **[BdayBash-Samsung-Tizen-unsigned.wgt](https://github.com/kprsnt2/bday-bash/releases/download/latest/BdayBash-Samsung-Tizen-unsigned.wgt)**: sign it with your Samsung certificate in Tizen Studio, then install it in developer mode, or publish it via Samsung Seller Office. |
 | **Any browser** | https://bday-bash.kprsnt.in (offline after the first visit). |
 
 ### Publishing to the stores (so anyone can install it in one tap)
