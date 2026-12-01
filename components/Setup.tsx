@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import type { Kid } from '../config/kids';
 import { THEMES } from '../config/themes';
 import { formatBirthday } from '../utils/dates';
+import GetTheApp from './GetTheApp';
 import KidForm from './KidForm';
 
 interface Props {
@@ -41,6 +42,7 @@ const Setup: React.FC<Props> = ({ onDone }) => {
             >
               Let's set it up! ✨
             </button>
+            <GetTheApp className="mx-auto mt-8 max-w-md" />
           </div>
         )}
 

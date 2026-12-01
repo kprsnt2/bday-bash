@@ -19,25 +19,26 @@ On first launch a short setup asks a grown-up for each birthday star's name, bir
   - Colouring book
   - Balloon popping (touch screens)
 - **Two age modes:** "Little one" games are slow, gentle and read aloud; "Big kid" games have levels and high scores. By default the app picks one from the age.
-- **Birthday mode:**
+- **Birthday mode** (locked until the day; before it, a tap just says "not yet!" and how many sleeps are left):
   - A 🗝️ treasure chest that opens with fireworks and reveals the family's letter
+  - The 🎁 mystery present and the birthday stories
   - A cake whose candles you tap out, or blow out with the optional microphone
   - The Happy Birthday tune
-- **Built-in stories and mystery gifts**, all offline.
+- **Built-in stories and mystery gifts**, all offline (opened on the birthday).
 - **⚙️ Settings for grown-ups** (press and hold to open): edit, add or remove birthday stars, preview the big day without spoiling it, switch TV mode, or delete everything.
 - **TV remote support:** a big highlight that moves with the arrow keys, with OK to press. Every game works with a remote.
 
 ## Platforms and installing
 
-Every push to `main` builds everything and publishes the [latest release](https://github.com/kprsnt2/bday-bash/releases/tag/latest).
+Every push to `main` builds everything and publishes the [latest release](https://github.com/kprsnt2/bday-bash/releases/tag/latest). The links below always download the newest build, and the website shows them too (in a browser only, not inside the apps).
 
 | Platform | How to get it |
 | --- | --- |
 | **iPhone / iPad** | Open **https://bday-bash.kprsnt.in** in Safari → Share → **Add to Home Screen**. It then opens like an app and works offline. |
-| **Android phones & tablets** | Download `BdayBash-Android.apk` from the latest release and open it (allow "install unknown apps" once). |
-| **Android TV / Google TV** | Install the same APK, e.g. with the *Downloader* app or *Send Files to TV*. It appears on the TV home screen and works with the remote. |
-| **LG smart TVs (webOS)** | `BdayBash-LG-webOS.ipk`: install with LG's *Developer Mode* app and `ares-install`, or publish it on the LG Content Store. |
-| **Samsung smart TVs (Tizen)** | `BdayBash-Samsung-Tizen-unsigned.wgt`: sign it with your Samsung certificate in Tizen Studio, then install it in developer mode, or publish it via Samsung Seller Office. |
+| **Android phones & tablets** | Download **[BdayBash-Android.apk](https://github.com/kprsnt2/bday-bash/releases/download/latest/BdayBash-Android.apk)** and open it (allow "install unknown apps" once). |
+| **Android TV / Google TV** | Install the [same APK](https://github.com/kprsnt2/bday-bash/releases/download/latest/BdayBash-Android.apk), e.g. with the *Downloader* app or *Send Files to TV*. It appears on the TV home screen and works with the remote. |
+| **LG smart TVs (webOS)** | **[BdayBash-LG-webOS.ipk](https://github.com/kprsnt2/bday-bash/releases/download/latest/BdayBash-LG-webOS.ipk)**: install with LG's *Developer Mode* app and `ares-install`, or publish it on the LG Content Store. |
+| **Samsung smart TVs (Tizen)** | **[BdayBash-Samsung-Tizen-unsigned.wgt](https://github.com/kprsnt2/bday-bash/releases/download/latest/BdayBash-Samsung-Tizen-unsigned.wgt)**: sign it with your Samsung certificate in Tizen Studio, then install it in developer mode, or publish it via Samsung Seller Office. |
 | **Any browser** | https://bday-bash.kprsnt.in (offline after the first visit). |
 
 ### Publishing to the stores (so anyone can install it in one tap)
@@ -65,7 +66,7 @@ npm run ios          # build + copy into ios/ (open in Xcode on a Mac)
 npm run package:tv   # TV build → release/*.ipk (LG) and release/*.wgt (Samsung)
 ```
 
-**Preview any date:** add `?date=2026-12-22` (or `?date=2026-12-21T23:59:50` to watch midnight) to the address. In the app, use ⚙️ Settings → 👀 Preview birthday. Previews never save anything.
+**Preview any date:** with `npm run dev`, add `?date=2026-12-22` (or `?date=2026-12-21T23:59:50` to watch midnight) to the address. Release builds ignore it, so the birthday screen only ever opens on the real day. In the app, grown-ups can use ⚙️ Settings → 👀 Preview birthday: it lasts 10 minutes (or until the app is closed) and never saves anything.
 
 **Project layout:**
 - `config/`: themes, kid profiles, colouring pictures

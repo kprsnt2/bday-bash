@@ -23,7 +23,7 @@ import { THEMES } from './config/themes';
 import { useKidProgress } from './hooks/useKidProgress';
 import { useNow } from './hooks/useNow';
 import { Profiles, useProfiles } from './hooks/useProfiles';
-import { isTimeTravel } from './utils/clock';
+import { endPreview, isTimeTravel, previewEndsAt, previewKidId } from './utils/clock';
 import { formatBirthday, getStatuses, startOfDay } from './utils/dates';
 import { isMuted, setMuted } from './utils/sound';
 import { enableSpatialNavigation, isBackKey, looksLikeTV } from './utils/tv';
@@ -37,15 +37,6 @@ const setFavicon = (emoji: string) => {
     document.head.appendChild(link);
   }
   link.href = `data:image/svg+xml,${encodeURIComponent(svg)}`;
-};
-
-/** `?kid=…` (used by Settings → Preview birthday) shows that birthday star. */
-const kidFromUrl = (): string | null => {
-  try {
-    return new URLSearchParams(window.location.search).get('kid');
-  } catch {
-    return null;
-  }
 };
 
 /** First run: the setup wizard. After that: the party, plus Settings on top when it's open. */
@@ -94,7 +85,7 @@ const Party: React.FC<PartyProps> = ({ kids, profiles, saveProfiles, tv }) => {
   // Recomputed once per day — at midnight the app switches to the next birthday on its own.
   const statuses = useMemo(() => getStatuses(kids, new Date(dayStart)), [kids, dayStart]);
 
-  const [pickedId, setPickedId] = useState<string | null>(kidFromUrl);
+  const [pickedId, setPickedId] = useState<string | null>(previewKidId);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const autoStatus = statuses[0];
   const status = statuses.find((s) => s.kid.id === pickedId) ?? autoStatus;
@@ -194,11 +185,14 @@ const Party: React.FC<PartyProps> = ({ kids, profiles, saveProfiles, tv }) => {
       {/* Wrappers ignore taps so balloons showing between the cards can still be popped. */}
       <main className="relative z-10 w-full max-w-4xl px-4 pt-4 pb-10 flex flex-col items-center gap-6 pointer-events-none">
         {isTimeTravel && (
-          <div className="pointer-events-auto rounded-full bg-amber-100 border-2 border-amber-300 px-4 py-1.5 text-sm font-semibold text-amber-800">
-            🕰️ Preview of {now.toDateString()} (nothing is saved) ·{' '}
-            <a className="underline" href={window.location.pathname}>
-              back to today
-            </a>
+          <div className="pointer-events-auto sticky top-2 z-30 flex flex-wrap items-center justify-center gap-x-3 gap-y-2 rounded-3xl border-2 border-amber-300 bg-amber-100 px-4 py-2 text-center text-sm font-semibold text-amber-800 shadow-lg">
+            <span>
+              👀 Grown-up preview of {now.toDateString()} · nothing is saved
+              {previewEndsAt > 0 && ` · ends by itself in ${Math.max(1, Math.ceil((previewEndsAt - Date.now()) / 60_000))} min`}
+            </span>
+            <button type="button" onClick={endPreview} className="rounded-full bg-amber-500 px-4 py-1.5 font-bold text-white shadow active:scale-95">
+              ✖ End preview
+            </button>
           </div>
         )}
 
@@ -309,8 +303,16 @@ const Party: React.FC<PartyProps> = ({ kids, profiles, saveProfiles, tv }) => {
           />
         </div>
 
-        <MysteryGift key={`gift-${kid.id}`} theme={theme} />
-        <BirthdayWizard key={`story-${kid.id}`} kid={kid} age={turningAge} theme={theme} themeName={kid.theme} />
+        <MysteryGift key={`gift-${kid.id}-${isBirthday}`} theme={theme} kidName={kid.name} isBirthday={isBirthday} sleeps={status.sleeps} />
+        <BirthdayWizard
+          key={`story-${kid.id}-${isBirthday}`}
+          kid={kid}
+          age={turningAge}
+          theme={theme}
+          themeName={kid.theme}
+          isBirthday={isBirthday}
+          sleeps={status.sleeps}
+        />
 
         {!tv && (
           <p className={`text-center text-sm font-semibold ${theme.mutedText}`}>
