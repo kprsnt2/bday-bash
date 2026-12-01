@@ -8,12 +8,18 @@ export const micSupported = typeof navigator !== 'undefined' && !!navigator.medi
 
 /** Checks per second: plenty to feel instant, and easy on phones. */
 const CHECK_EVERY_MS = 30;
+/** The microphone switches itself off after this long, even if nobody has blown yet. */
+export const MIC_MAX_MS = 60_000;
 
 type OnFrame = (blowing: boolean, loudness: number, elapsedMs: number) => void;
 
 /**
  * Listens to the microphone and reports, about 30 times a second, whether someone is blowing.
  * Audio is analysed on the device only — nothing is recorded or sent anywhere.
+ *
+ * The microphone is only on between a tap on "Blow for real!" and the first of: every candle out,
+ * "Stop listening", MIC_MAX_MS, the app going into the background (or the screen locking), or
+ * leaving the birthday screen.
  */
 export function useBlowDetector(onFrame: OnFrame) {
   const [state, setState] = useState<MicState>('off');
@@ -29,6 +35,8 @@ export function useBlowDetector(onFrame: OnFrame) {
     }
     setState('off');
   }, []);
+  const stopRef = useRef(stop);
+  stopRef.current = stop;
 
   const start = useCallback(async () => {
     if (!micSupported || session.current) return;
@@ -82,8 +90,18 @@ export function useBlowDetector(onFrame: OnFrame) {
     };
     frame = requestAnimationFrame(loop);
 
+    const giveUp = window.setTimeout(() => stopRef.current(), MIC_MAX_MS);
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') stopRef.current();
+    };
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', onHide);
+
     current.stop = () => {
       cancelAnimationFrame(frame);
+      window.clearTimeout(giveUp);
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('pagehide', onHide);
       stream.getTracks().forEach((t) => t.stop());
       void ac.close();
     };

@@ -61,7 +61,7 @@ The committed Android key (`android/app/bday-bash.keystore`) is only for install
 ```sh
 npm install
 npm run dev          # web app at http://localhost:5173
-npm run build        # web app → dist/ (with an offline service worker)
+npm run build        # web app → dist/ (with an offline service worker that only updates when asked)
 npm run android      # build + copy into android/ (open in Android Studio, or ./gradlew assembleRelease)
 npm run ios          # build + copy into ios/ (open in Xcode on a Mac)
 npm run package:tv   # TV build → release/*.ipk (LG) and release/*.wgt (Samsung)
@@ -79,4 +79,18 @@ npm run package:tv   # TV build → release/*.ipk (LG) and release/*.wgt (Samsun
 
 ## Privacy
 
-Bday Bash makes no network requests: no analytics, ads, accounts or tracking. Names, birthdays, letters and progress are stored only on the device, in the app's local storage. You can delete all of it in ⚙️ Settings. The microphone is only used, if allowed, while "Blow for real!" is listening, and nothing is recorded.
+Bday Bash is built to collect nothing:
+
+- **No network requests, ever, from the app.** No analytics, ads, accounts, tracking or crash reports. Fonts, stories and pictures are all bundled.
+- **Offline.** The Android, iOS and TV apps never need the internet. The web app needs it once, for the first visit, then runs entirely from the device.
+- **No automatic updates.** The web app never updates by itself: a grown-up can tap ⚙️ Settings → 🔄 Check for updates. The only thing the browser does on its own, when online, is the standard quick check of the site's `sw.js` file; it sends no data, and the new version is refused unless someone asked for it. The other apps update by installing a newer package.
+- **Data stays on the device.** Names, birthdays, letters and progress are kept only in the app's local storage, and can be deleted in ⚙️ Settings. The Android app has cloud backup turned off and opts out of the web view's usage statistics.
+- **No permissions needed to start.** The microphone is optional: it's only requested when someone taps "Blow for real!", and it switches off as soon as every candle is out, on "Stop listening", after one minute, when the app goes into the background or the screen locks, or when leaving the birthday screen. The sound is analysed on the device and never recorded. Android also lists the standard internet permission, which Capacitor needs to show the app's own files; the TV apps have no network access at all.
+- **Reading aloud** uses only voices stored on the device (online voices are skipped).
+- **Build tools:** Capacitor's command-line tool has opt-out usage reporting on the developer's computer; `npm run android` and `npm run ios` run it with reporting off.
+
+## Make it your own
+
+Bday Bash is free and open source under the [MIT License](LICENSE): anyone can use it, change it, translate it and publish their own version, as long as the licence and copyright notice stay with the code. To publish your own copy in the stores, give it your own app ID (`capacitor.config.ts`, `android/app/build.gradle`, the iOS project, `tv/webos/appinfo.json`, `tv/tizen/config.xml`) and sign the Android app with your own private key instead of the committed one.
+
+The bundled fonts (Fredoka, Patrick Hand) are under the SIL Open Font License, and the libraries keep their own (MIT) licences.

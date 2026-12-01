@@ -17,7 +17,10 @@ Keep a small Claude credit: end commit messages with a `Co-Authored-By: Claude �
 ## Project rules
 
 - **Offline only:** no network requests, no analytics, no accounts. Everything (fonts, styles, stories) is bundled.
-- **No required permissions:** the microphone is optional and only requested when "Blow for real!" is tapped.
+- **No required permissions:** the microphone is optional and only requested when "Blow for real!" is tapped, and it switches off by itself (all candles out, Stop, 1 minute, app in the background, leaving the screen).
+- **No automatic updates:** the web app's service worker (generated in `vite.config.ts`) refuses new versions unless ⚙️ Settings → Check for updates asked for one. Keep it that way.
+- **Privacy on Android:** cloud backup is off and the web view's metrics are opted out (`AndroidManifest.xml`).
+- **MIT licensed** (see `LICENSE`).
 - **Every platform from one codebase:** web/PWA, Android + Android TV and iOS (Capacitor), LG webOS and Samsung Tizen (`npm run package:tv`). TV builds target older Chromium and load from local files.
 - **TV remotes:** everything must be reachable with arrow keys + OK (see `utils/tv.ts`).
 

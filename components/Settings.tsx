@@ -3,9 +3,11 @@ import type { Kid } from '../config/kids';
 import { THEMES } from '../config/themes';
 import { forgetEverything, Profiles } from '../hooks/useProfiles';
 import { PREVIEW_MINUTES, startPreview } from '../utils/clock';
+import { APP_VERSION } from '../utils/updates';
 import { dateKey, formatBirthday, getKidStatus } from '../utils/dates';
 import GetTheApp from './GetTheApp';
 import KidForm from './KidForm';
+import UpdateCheck from './UpdateCheck';
 import VoicePicker from './VoicePicker';
 
 interface Props {
@@ -172,8 +174,11 @@ const Settings: React.FC<Props> = ({ profiles, onChange, onClose }) => {
 
             <h3 className="mt-6 text-lg font-bold text-gray-700">🔒 Privacy</h3>
             <p className="text-sm text-gray-600">
-              Bday Bash works completely offline. Names, birthdays, letters and progress stay on this device and are never sent anywhere.
+              Bday Bash works completely offline. Names, birthdays, letters and progress stay on this device and are never sent anywhere: no accounts,
+              ads, analytics or tracking. The microphone is only on while "Blow for real!" is listening, and turns off by itself.
             </p>
+
+            <UpdateCheck />
 
             <GetTheApp className="mt-6" />
 
@@ -202,7 +207,7 @@ const Settings: React.FC<Props> = ({ profiles, onChange, onClose }) => {
                 🗑️ Delete everything and start again
               </button>
             )}
-            <p className="mt-6 text-center text-xs text-gray-400">🎂 Bday Bash · works offline · made with ❤️</p>
+            <p className="mt-6 text-center text-xs text-gray-400">🎂 Bday Bash {APP_VERSION} · works offline · made with ❤️</p>
           </>
         )}
       </div>

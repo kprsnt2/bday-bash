@@ -179,7 +179,7 @@ const BirthdayCelebration: React.FC<Props> = ({ status, theme, candlesBlown, onA
               <div className="h-3 w-52 rounded-full bg-gray-200 overflow-hidden" aria-hidden="true">
                 <div ref={meterRef} className="h-full w-0 rounded-full transition-[width] duration-100" />
               </div>
-              <span className="text-xs text-gray-500">The sound stays on this phone — nothing is recorded.</span>
+              <span className="text-xs text-gray-500">The sound stays on this device — nothing is recorded. The microphone turns off by itself after a minute.</span>
               <button type="button" onClick={mic.stop} className="text-xs font-semibold text-gray-500 underline">
                 Stop listening
               </button>
