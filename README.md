@@ -34,7 +34,8 @@ Every push to `main` builds everything and publishes the [latest release](https:
 
 | Platform | How to get it |
 | --- | --- |
-| **iPhone / iPad** | Open **https://bday-bash.kprsnt.in** in Safari → Share → **Add to Home Screen**. It then opens like an app and works offline. |
+| **iPhone / iPad** | Easiest: open **https://bday-bash.kprsnt.in** in Safari → Share → **Add to Home Screen**. It then opens like an app and works offline. |
+| **iPhone / iPad app (sideload)** | **[BdayBash-iOS-unsigned.ipa](https://github.com/kprsnt2/bday-bash/releases/download/latest/BdayBash-iOS-unsigned.ipa)**: Apple only runs signed apps, so install it from a Mac or PC with [Sideloadly](https://sideloadly.io) or [AltStore](https://altstore.io), signing in with your Apple ID. On the iPhone, turn on Settings → Privacy & Security → **Developer Mode**. With a free Apple ID the app has to be re-installed (refreshed) every 7 days. For one-tap installs, publish it on the App Store (below). |
 | **Android phones & tablets** | Download **[BdayBash-Android.apk](https://github.com/kprsnt2/bday-bash/releases/download/latest/BdayBash-Android.apk)** and open it (allow "install unknown apps" once). |
 | **Android TV / Google TV** | Install the [same APK](https://github.com/kprsnt2/bday-bash/releases/download/latest/BdayBash-Android.apk), e.g. with the *Downloader* app or *Send Files to TV*. It appears on the TV home screen and works with the remote. |
 | **LG smart TVs (webOS)** | **[BdayBash-LG-webOS.ipk](https://github.com/kprsnt2/bday-bash/releases/download/latest/BdayBash-LG-webOS.ipk)**: install with LG's *Developer Mode* app and `ares-install`, or publish it on the LG Content Store. |
