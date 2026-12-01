@@ -1,0 +1,120 @@
+# Builds every platform. Pull requests: check they all build. Pushes to main: also publish
+#   - the web app to GitHub Pages (works offline; installable on iPhone/Android from the browser)
+#   - the "latest" release: Android/Android TV APK, LG webOS .ipk, Samsung Tizen .wgt (unsigned)
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APP_VERSION: 1.0.${{ github.run_number }}
+
+jobs:
+  web-and-tv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - name: Build the web app
+        run: npm run build
+      - name: Build and package the TV apps (LG webOS, Samsung Tizen)
+        run: npm run package:tv
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tv-packages
+          path: release/
+
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - name: Build the web app and copy it into the Android project
+        run: npm run android
+      - name: Build the APK (phones, tablets and Android TV)
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -PappVersionCode=${{ github.run_number }} -PappVersionName=${{ env.APP_VERSION }}
+      - run: mkdir -p release && cp android/app/build/outputs/apk/release/app-release.apk release/BdayBash-Android.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-apk
+          path: release/
+
+  ios:
+    # Checks the iOS app compiles (for the Simulator, unsigned). Installing on iPhones needs an
+    # Apple Developer account to sign it — see the README.
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Build the web app and copy it into the iOS project
+        run: npm run ios
+      - name: Compile the iOS app (Simulator, unsigned)
+        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build | tail -n 25
+
+  release:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [web-and-tv, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - name: Publish the "latest" release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -la release
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest release/* \
+            --target "${{ github.sha }}" \
+            --title "Bday Bash ${{ env.APP_VERSION }}" \
+            --notes "Works offline, no accounts. **Android & Android TV:** BdayBash-Android.apk. **LG TVs:** BdayBash-LG-webOS.ipk. **Samsung TVs:** BdayBash-Samsung-Tizen-unsigned.wgt (sign in Tizen Studio). **iPhone & everything else:** https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/ → Add to Home Screen. See the README for install steps."
+
+  pages:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: web-and-tv
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

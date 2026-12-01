@@ -1,0 +1,14 @@
+{
+  "name": "Bday Bash",
+  "short_name": "Bday Bash",
+  "description": "A birthday countdown full of games, stickers and a secret surprise on the big day. Works offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FBCFE8",
+  "theme_color": "#C084FC",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

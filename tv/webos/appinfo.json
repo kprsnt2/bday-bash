@@ -1,0 +1,13 @@
+{
+  "id": "in.kprsnt.bdaybash",
+  "version": "1.0.0",
+  "vendor": "Bday Bash",
+  "type": "web",
+  "main": "index.html",
+  "title": "Bday Bash",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#C084FC",
+  "iconColor": "#C084FC",
+  "resolution": "1920x1080"
+}
