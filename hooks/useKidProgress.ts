@@ -50,7 +50,7 @@ const EMPTY: KidProgress = {
 
 const STORAGE_PREFIX = 'bday-bash:';
 
-// A `?date=` preview plays with a fresh, unsaved game, so peeking at the birthday
+// A grown-up preview plays with a fresh, unsaved game, so peeking at the birthday
 // (e.g. opening the secret chest) never spoils the real day.
 
 function load(key: string): KidProgress {

@@ -65,7 +65,7 @@ npm run ios          # build + copy into ios/ (open in Xcode on a Mac)
 npm run package:tv   # TV build → release/*.ipk (LG) and release/*.wgt (Samsung)
 ```
 
-**Preview any date:** add `?date=2026-12-22` (or `?date=2026-12-21T23:59:50` to watch midnight) to the address. In the app, use ⚙️ Settings → 👀 Preview birthday. Previews never save anything.
+**Preview any date:** with `npm run dev`, add `?date=2026-12-22` (or `?date=2026-12-21T23:59:50` to watch midnight) to the address. Release builds ignore it, so the birthday screen only ever opens on the real day. In the app, grown-ups can use ⚙️ Settings → 👀 Preview birthday: it lasts 10 minutes (or until the app is closed) and never saves anything.
 
 **Project layout:**
 - `config/`: themes, kid profiles, colouring pictures

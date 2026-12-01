@@ -2,9 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import type { Kid } from '../config/kids';
 import { THEMES } from '../config/themes';
 import { forgetEverything, Profiles } from '../hooks/useProfiles';
+import { PREVIEW_MINUTES, startPreview } from '../utils/clock';
 import { dateKey, formatBirthday, getKidStatus } from '../utils/dates';
 import GetTheApp from './GetTheApp';
 import KidForm from './KidForm';
+import VoicePicker from './VoicePicker';
 
 interface Props {
   profiles: Profiles;
@@ -90,10 +92,10 @@ const Settings: React.FC<Props> = ({ profiles, onChange, onClose }) => {
       onChange({ ...profiles, kids: profiles.kids.filter((k) => k.id !== kid.id) });
     }
   };
-  /** Opens the app on the birthday itself (a preview: nothing is saved, so the real day isn't spoiled). */
+  /** Opens the app on the birthday itself for a few minutes (nothing is saved, so the real day isn't spoiled). */
   const preview = (kid: Kid) => {
     const day = getKidStatus(kid, new Date()).nextBirthday;
-    window.location.search = `?date=${dateKey(day)}T10:00:00&kid=${encodeURIComponent(kid.id)}`;
+    startPreview(`${dateKey(day)}T10:00:00`, kid.id);
   };
 
   return (
@@ -144,7 +146,10 @@ const Settings: React.FC<Props> = ({ profiles, onChange, onClose }) => {
             <button type="button" onClick={() => setEditing('new')} className="mt-3 rounded-full bg-gradient-to-r from-pink-500 to-purple-500 px-5 py-2.5 font-bold text-white shadow">
               ➕ Add a birthday star
             </button>
-            <p className="mt-2 text-xs text-gray-500">"Preview birthday" shows the big day early. Nothing is saved, so the real surprise isn't spoiled.</p>
+            <p className="mt-2 text-xs text-gray-500">
+              The birthday screen (cake, candles and the letter) only opens on the real birthday. "Preview birthday" shows it to you early for{' '}
+              {PREVIEW_MINUTES} minutes, or until you close the app. Nothing is saved, so the real surprise isn't spoiled.
+            </p>
 
             <h3 className="mt-6 text-lg font-bold text-gray-700">📺 TV remote mode</h3>
             <p className="text-sm text-gray-500">Big highlights and arrow-key controls for TV remotes. "Auto" turns it on for TVs.</p>
@@ -162,6 +167,8 @@ const Settings: React.FC<Props> = ({ profiles, onChange, onClose }) => {
                 </button>
               ))}
             </div>
+
+            <VoicePicker />
 
             <h3 className="mt-6 text-lg font-bold text-gray-700">🔒 Privacy</h3>
             <p className="text-sm text-gray-600">
