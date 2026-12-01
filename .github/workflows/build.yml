@@ -92,10 +92,15 @@ jobs:
     needs: [web-and-tv, android]
     runs-on: ubuntu-latest
     steps:
+      # Only the app packages (not the website bundle that GitHub Pages uses).
       - uses: actions/download-artifact@v4
         with:
+          name: tv-packages
           path: release
-          merge-multiple: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-apk
+          path: release
       - name: Publish the "latest" release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -106,7 +111,7 @@ jobs:
           gh release create latest release/* \
             --target "${{ github.sha }}" \
             --title "Bday Bash ${{ env.APP_VERSION }}" \
-            --notes "Works offline, no accounts. **Android & Android TV:** BdayBash-Android.apk. **LG TVs:** BdayBash-LG-webOS.ipk. **Samsung TVs:** BdayBash-Samsung-Tizen-unsigned.wgt (sign in Tizen Studio). **iPhone & everything else:** https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/ → Add to Home Screen. See the README for install steps."
+            --notes "Works offline, no accounts. **Android & Android TV:** BdayBash-Android.apk. **LG TVs:** BdayBash-LG-webOS.ipk. **Samsung TVs:** BdayBash-Samsung-Tizen-unsigned.wgt (sign in Tizen Studio). **iPhone & everything else:** https://bday-bash.kprsnt.in → Add to Home Screen. See the README for install steps."
 
   pages:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
