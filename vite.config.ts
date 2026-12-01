@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readdirSync, statSync, writeFileSync } from 'node:fs';
+import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
@@ -19,7 +19,11 @@ const listFiles = (dir: string): string[] =>
     return statSync(path).isDirectory() ? listFiles(path) : [path];
   });
 
-/** Writes dist/sw.js: caches every built file on first visit, then works completely offline. */
+/**
+ * Writes dist/sw.js: keeps every built file on the device after the first visit, so the web app
+ * then works completely offline. It never updates by itself: a newer version is only downloaded
+ * when someone taps ⚙️ Settings → Check for updates (see utils/updates.ts).
+ */
 const offlineServiceWorker = (): Plugin => {
   let outDir = 'dist';
   return {
@@ -35,25 +39,50 @@ const offlineServiceWorker = (): Plugin => {
       const version = createHash('sha256').update(files.join('\n')).digest('hex').slice(0, 12);
       writeFileSync(
         join(outDir, 'sw.js'),
-        `// Generated at build time: caches the whole app so it works offline.
-const CACHE = 'bday-bash-${version}';
+        `// Generated at build time. Keeps the whole app on this device so it works offline.
+// Updates are only installed when someone taps ⚙️ Settings → Check for updates.
+const CACHE = 'bday-bash-v2-${version}';
+const UPDATE_ASKED = 'bday-bash-update-asked';
 const FILES = ${JSON.stringify(['./', ...files])};
+
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)).then(() => self.skipWaiting()));
+  event.waitUntil((async () => {
+    const names = await caches.keys();
+    const installed = !!self.registration.active && names.some((name) => name.startsWith('bday-bash-v2-'));
+    if (installed && !(await caches.has(UPDATE_ASKED))) {
+      // A copy is already on this device and nobody asked for an update: keep using it.
+      throw new Error('Bday Bash only updates when asked (Settings → Check for updates).');
+    }
+    const cache = await caches.open(CACHE);
+    await cache.addAll(FILES);
+    await caches.delete(UPDATE_ASKED);
+  })());
 });
+
+// "Check for updates" switches to the new version straight away (the page then reloads).
+self.addEventListener('message', (event) => {
+  if (event.data === 'update-now') self.skipWaiting();
+});
+
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key))))
+      .then((names) => Promise.all(names.filter((name) => name.startsWith('bday-bash') && name !== CACHE).map((name) => caches.delete(name))))
       .then(() => self.clients.claim()),
   );
 });
+
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: true })
+    caches.open(CACHE)
+      .then((cache) => cache.match(event.request, { ignoreSearch: true }))
       .then((hit) => hit || fetch(event.request))
-      .catch(() => caches.match('./index.html')),
+      .catch(() =>
+        event.request.mode === 'navigate'
+          ? caches.open(CACHE).then((cache) => cache.match('./index.html'))
+          : Response.error(),
+      ),
   );
 });
 `,
@@ -79,6 +108,8 @@ export default defineConfig(({ mode }) => {
   return {
     // Relative paths: works from a web server, inside the apps, and from TV app packages.
     base: './',
+    // Shown in Settings. CI sets APP_VERSION (1.0.<build number>), like the Android and iOS apps.
+    define: { __APP_VERSION__: JSON.stringify(process.env.APP_VERSION || JSON.parse(readFileSync('package.json', 'utf8')).version) },
     plugins: [react(), tv ? classicScripts() : offlineServiceWorker()],
     build: tv
       ? {

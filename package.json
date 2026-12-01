@@ -1,14 +1,15 @@
 {
   "name": "bday-bash",
   "version": "1.0.0",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "build:tv": "vite build --mode tv",
     "preview": "vite preview",
-    "android": "vite build && cap sync android",
-    "ios": "vite build && cap sync ios",
+    "android": "vite build && node scripts/cap.mjs sync android",
+    "ios": "vite build && node scripts/cap.mjs sync ios",
     "package:tv": "vite build --mode tv && node scripts/package-tv.mjs"
   },
   "dependencies": {
