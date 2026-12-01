@@ -38,6 +38,7 @@ export function useBlowDetector(onFrame: OnFrame) {
   const stopRef = useRef(stop);
   stopRef.current = stop;
 
+  /** Only ever called by a tap on "Blow for real!" — nothing starts the microphone by itself. */
   const start = useCallback(async () => {
     if (!micSupported || session.current) return;
     // Phones only let audio start inside a tap, so create the audio context before awaiting anything.
@@ -64,10 +65,13 @@ export function useBlowDetector(onFrame: OnFrame) {
       if (!current.cancelled) setState('blocked');
       return;
     }
-    if (current.cancelled) {
-      // Stopped (or the page moved on) while the permission prompt was open.
+    if (current.cancelled || document.visibilityState === 'hidden') {
+      // Stopped, the page moved on, or the app went into the background while the permission
+      // prompt was open: never listen from the background.
       stream.getTracks().forEach((t) => t.stop());
       void ac.close();
+      if (session.current === current) session.current = null;
+      if (!current.cancelled) setState('off');
       return;
     }
 
